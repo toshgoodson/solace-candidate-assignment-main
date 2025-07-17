@@ -1,5 +1,6 @@
 "use client";
 
+import parsePhoneNumber from 'libphonenumber-js';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
@@ -79,6 +80,8 @@ export default function Home() {
         </TableHeader>
         <TableBody>
           {advocates.map((advocate) => {
+            const parsedPhone = parsePhoneNumber('+1'+advocate.phoneNumber)
+
             return (
               <TableRow key={advocate.id}>
                 <TableCell>{advocate.firstName}</TableCell>
@@ -91,7 +94,7 @@ export default function Home() {
                   ))}
                 </TableCell>
                 <TableCell>{advocate.yearsOfExperience}</TableCell>
-                <TableCell>{advocate.phoneNumber}</TableCell>
+                <TableCell>{parsedPhone ? parsedPhone.formatNational() : 'None'}</TableCell>
               </TableRow>
             );
           })}

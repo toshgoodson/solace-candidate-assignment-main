@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
   pgTable,
   integer,
@@ -17,10 +17,27 @@ const advocates = pgTable("advocates", {
   degree: text("degree").notNull(),
   specialties: jsonb("payload").$type<string[]>().default([]).notNull(), // Note: I would have a separate table of specialties with a relation to this table
   yearsOfExperience: integer("years_of_experience").notNull(),
-  phoneNumber: bigint("phone_number", { mode: "number" }).notNull(), // Big int is potentially a poor choice as *some* phone numbers may have meaningful leading 0s
+  phoneNumber: text("phone_number").notNull(),
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`),
 });
 
-export { advocates };
+const advocatesRelations = relations(advocates, ({ many }) => ({
+	specialties_list: many(specialties),
+}));
+
+const specialties = pgTable("specialties", {
+  id: serial("id").primaryKey(),
+  advocateId: serial("advocate_id"),
+  name: text("name").notNull()
+})
+
+const specialtiesRelations = relations(specialties, ({ one }) => ({
+	advocate: one(advocates, {
+		fields: [specialties.advocateId],
+		references: [advocates.id],
+	}),
+}));
+
+export { advocates, specialties, advocatesRelations, specialtiesRelations };
 
 export type Advocate = typeof advocates.$inferSelect;
