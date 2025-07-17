@@ -17,6 +17,8 @@ Just so there's no surprises with the encoding and the locale.
 For development, set `export DATABASE_URL=postgresql://postgres:password@127.0.0.1:5432/solaceassignment`
 
 # Changelog notes
+- db/index.ts will now throw an error if DATABASE_URL is not set. (Having it return a stub of select is kind of an odd thing to do; there are better ways of stubbing out the db if we need to run tests/etc) (Fixes return type of setup() function)
+- Remove db seeding via the API (bad if we left that exposed publicly). Instead use `npm run seed` since that command was already mostly set up.
 (I can already see some obvious issues with the main page (especially the `innerHTML` usage); but instead of tackling those directly, I'll work through them as I update the UI to something a little bit more polished)
 (I also see that I'm going to need to add some pagination since the advocates GET just returns everything)
 - Add typing for advocate schema
